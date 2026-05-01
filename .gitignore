@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files — committed: .env.example only; local secrets stay out
 .env*
+!.env.example
 
 # board prototype runtime data (lazy-seeded)
 /data/
