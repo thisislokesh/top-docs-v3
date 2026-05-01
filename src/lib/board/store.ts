@@ -2,7 +2,12 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { Board, Doctor, LeadCard } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+// On Vercel the project filesystem is read-only at runtime; only /tmp is writable
+// (ephemeral — resets on cold start). Locally we keep the JSON file under ./data
+// so it survives `pnpm dev` restarts.
+const DATA_DIR = process.env.VERCEL
+  ? path.join("/tmp", "topdocs-data")
+  : path.join(process.cwd(), "data");
 const BOARD_PATH = path.join(DATA_DIR, "board.json");
 
 const FIXED_NOW = "2026-05-01T09:00:00.000Z";
