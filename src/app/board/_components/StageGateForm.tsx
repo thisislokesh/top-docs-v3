@@ -272,7 +272,7 @@ function ConfirmAppointment({ lead, pending, onConfirm, onAdvance }: { lead: Lea
   );
 }
 
-const DEFAULT_RAZORPAY_LINK = "https://razorpay.me/@topdocs";
+const DEFAULT_RAZORPAY_LINK = process.env.NEXT_PUBLIC_RAZORPAY_LINK ?? "";
 
 function PaymentForm({ lead, pending, onAttachPayment, onMarkPaid, onAdvance }: { lead: LeadCard; pending: boolean; onAttachPayment: Props["onAttachPayment"]; onMarkPaid: Props["onMarkPaid"]; onAdvance: Props["onAdvance"] }) {
   const [link, setLink] = useState(lead.payment?.razorpayLink ?? DEFAULT_RAZORPAY_LINK);

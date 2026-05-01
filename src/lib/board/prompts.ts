@@ -25,7 +25,10 @@ function laneInstruction(lane: LaneId, lead: LeadCard): string {
       return `Propose the doctor and slot. Doctor: ${a?.doctorName ?? "TBD"} (${a?.specialty ?? "TBD"}). Slot: ${when}. Fee: ${a?.fee ?? "TBD"}. Ask for confirmation.`;
     }
     case "payment_pending": {
-      const link = lead.payment?.razorpayLink ?? "https://razorpay.me/@topdocs";
+      const link =
+        lead.payment?.razorpayLink ??
+        process.env.NEXT_PUBLIC_RAZORPAY_LINK ??
+        "(payment link will be shared)";
       const amt = lead.payment?.amount ?? lead.appointment?.fee ?? "consultation fee";
       return `Patient confirmed. Politely request payment of ${amt} via the secure Razorpay link to lock the slot: ${link}. Mention the slot is held for 2 hours.`;
     }
