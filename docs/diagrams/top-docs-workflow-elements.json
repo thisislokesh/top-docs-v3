@@ -1,0 +1,1699 @@
+[
+  {
+    "type": "cameraUpdate",
+    "width": 3000,
+    "height": 2250,
+    "x": 0,
+    "y": 0
+  },
+  {
+    "type": "text",
+    "id": "title",
+    "x": 80,
+    "y": 42,
+    "text": "Top Docs consultation workflow",
+    "fontSize": 42,
+    "strokeColor": "#12363c"
+  },
+  {
+    "type": "text",
+    "id": "subtitle",
+    "x": 82,
+    "y": 100,
+    "text": "A spacious swimlane view of the WhatsApp-first concierge MVP, from request to post-consult follow-up",
+    "fontSize": 22,
+    "strokeColor": "#526260"
+  },
+  {
+    "type": "rectangle",
+    "id": "lane_customer",
+    "x": 80,
+    "y": 170,
+    "width": 450,
+    "height": 2000,
+    "backgroundColor": "#dbe4ff",
+    "fillStyle": "solid",
+    "strokeColor": "#91a7ff",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "opacity": 42
+  },
+  {
+    "type": "rectangle",
+    "id": "lane_customer_header",
+    "x": 104,
+    "y": 192,
+    "width": 402,
+    "height": 90,
+    "backgroundColor": "#ffffff",
+    "fillStyle": "solid",
+    "strokeColor": "#91a7ff",
+    "strokeWidth": 3,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Customer Facing Interface",
+      "fontSize": 27
+    }
+  },
+  {
+    "type": "text",
+    "id": "lane_customer_subtitle",
+    "x": 118,
+    "y": 298,
+    "text": "Discovery, intake, documents, payment and joining the call",
+    "fontSize": 16,
+    "strokeColor": "#1c3c78"
+  },
+  {
+    "type": "rectangle",
+    "id": "lane_ops",
+    "x": 630,
+    "y": 170,
+    "width": 520,
+    "height": 2000,
+    "backgroundColor": "#d3f9d8",
+    "fillStyle": "solid",
+    "strokeColor": "#69db7c",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "opacity": 42
+  },
+  {
+    "type": "rectangle",
+    "id": "lane_ops_header",
+    "x": 654,
+    "y": 192,
+    "width": 472,
+    "height": 90,
+    "backgroundColor": "#ffffff",
+    "fillStyle": "solid",
+    "strokeColor": "#69db7c",
+    "strokeWidth": 3,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Ops Interface",
+      "fontSize": 27
+    }
+  },
+  {
+    "type": "text",
+    "id": "lane_ops_subtitle",
+    "x": 668,
+    "y": 298,
+    "text": "Lead ownership, triage, matching, booking and follow-up",
+    "fontSize": 16,
+    "strokeColor": "#1b5e35"
+  },
+  {
+    "type": "rectangle",
+    "id": "lane_doctor",
+    "x": 1250,
+    "y": 170,
+    "width": 450,
+    "height": 2000,
+    "backgroundColor": "#fff3bf",
+    "fillStyle": "solid",
+    "strokeColor": "#ffd43b",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "opacity": 48
+  },
+  {
+    "type": "rectangle",
+    "id": "lane_doctor_header",
+    "x": 1274,
+    "y": 192,
+    "width": 402,
+    "height": 90,
+    "backgroundColor": "#ffffff",
+    "fillStyle": "solid",
+    "strokeColor": "#ffd43b",
+    "strokeWidth": 3,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Doctor Network",
+      "fontSize": 27
+    }
+  },
+  {
+    "type": "text",
+    "id": "lane_doctor_subtitle",
+    "x": 1288,
+    "y": 298,
+    "text": "Specialist review, slot confirmation and consultation",
+    "fontSize": 16,
+    "strokeColor": "#744900"
+  },
+  {
+    "type": "rectangle",
+    "id": "lane_integrations",
+    "x": 1800,
+    "y": 170,
+    "width": 480,
+    "height": 2000,
+    "backgroundColor": "#e5dbff",
+    "fillStyle": "solid",
+    "strokeColor": "#9775fa",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "opacity": 42
+  },
+  {
+    "type": "rectangle",
+    "id": "lane_integrations_header",
+    "x": 1824,
+    "y": 192,
+    "width": 432,
+    "height": 90,
+    "backgroundColor": "#ffffff",
+    "fillStyle": "solid",
+    "strokeColor": "#9775fa",
+    "strokeWidth": 3,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Automation & Integrations",
+      "fontSize": 27
+    }
+  },
+  {
+    "type": "text",
+    "id": "lane_integrations_subtitle",
+    "x": 1838,
+    "y": 298,
+    "text": "Manual fallback now; APIs when the workflow stabilizes",
+    "fontSize": 16,
+    "strokeColor": "#4c2a85"
+  },
+  {
+    "type": "ellipse",
+    "id": "cust_discovery",
+    "x": 140,
+    "y": 340,
+    "width": 330,
+    "height": 98,
+    "backgroundColor": "#a5d8ff",
+    "fillStyle": "solid",
+    "strokeColor": "#1971c2",
+    "strokeWidth": 2,
+    "label": {
+      "text": "Finds Top Docs\nlanding / Instagram / referral",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "cust_intake",
+    "x": 140,
+    "y": 560,
+    "width": 330,
+    "height": 98,
+    "backgroundColor": "#a5d8ff",
+    "fillStyle": "solid",
+    "strokeColor": "#1971c2",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Submits request\nname + WhatsApp + concern",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "ops_lead",
+    "x": 725,
+    "y": 560,
+    "width": 330,
+    "height": 98,
+    "backgroundColor": "#c3fae8",
+    "fillStyle": "solid",
+    "strokeColor": "#0ca678",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Lead captured\nowner + stage + source",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "diamond",
+    "id": "ops_triage",
+    "x": 765,
+    "y": 785,
+    "width": 250,
+    "height": 142,
+    "backgroundColor": "#fff3bf",
+    "fillStyle": "solid",
+    "strokeColor": "#f59f00",
+    "strokeWidth": 2,
+    "label": {
+      "text": "Urgency +\nspecialty fit?",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "cust_urgent",
+    "x": 140,
+    "y": 790,
+    "width": 330,
+    "height": 98,
+    "backgroundColor": "#ffd8a8",
+    "fillStyle": "solid",
+    "strokeColor": "#f08c00",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Expedite consult\nsame / next day priority",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "ops_whatsapp",
+    "x": 725,
+    "y": 1040,
+    "width": 330,
+    "height": 98,
+    "backgroundColor": "#d0bfff",
+    "fillStyle": "solid",
+    "strokeColor": "#7950f2",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Open WhatsApp triage\nhuman concierge first",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "cust_reports",
+    "x": 140,
+    "y": 1040,
+    "width": 330,
+    "height": 98,
+    "backgroundColor": "#a5d8ff",
+    "fillStyle": "solid",
+    "strokeColor": "#1971c2",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Shares reports, consent\nand case context",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "int_whatsapp",
+    "x": 1875,
+    "y": 1040,
+    "width": 330,
+    "height": 98,
+    "backgroundColor": "#d0bfff",
+    "fillStyle": "solid",
+    "strokeColor": "#7950f2",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "WhatsApp Business\nmanual now, API later",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "ops_case",
+    "x": 725,
+    "y": 1295,
+    "width": 330,
+    "height": 102,
+    "backgroundColor": "#c3fae8",
+    "fillStyle": "solid",
+    "strokeColor": "#0ca678",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Build case packet\nreports + key question",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "doc_review",
+    "x": 1310,
+    "y": 1295,
+    "width": 330,
+    "height": 102,
+    "backgroundColor": "#fff3bf",
+    "fillStyle": "solid",
+    "strokeColor": "#f59f00",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Doctor reviews\ncase packet",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "int_storage",
+    "x": 1875,
+    "y": 1295,
+    "width": 330,
+    "height": 102,
+    "backgroundColor": "#c3fae8",
+    "fillStyle": "solid",
+    "strokeColor": "#0ca678",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Case file storage\nand audit trail",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "diamond",
+    "id": "ops_match",
+    "x": 765,
+    "y": 1545,
+    "width": 250,
+    "height": 142,
+    "backgroundColor": "#fff3bf",
+    "fillStyle": "solid",
+    "strokeColor": "#f59f00",
+    "strokeWidth": 2,
+    "label": {
+      "text": "Right specialist\navailable?",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "doc_confirm",
+    "x": 1310,
+    "y": 1535,
+    "width": 330,
+    "height": 102,
+    "backgroundColor": "#fff3bf",
+    "fillStyle": "solid",
+    "strokeColor": "#f59f00",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Confirms fit, time\nand preparation",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "doc_alternate",
+    "x": 1310,
+    "y": 1715,
+    "width": 330,
+    "height": 92,
+    "backgroundColor": "#ffd8a8",
+    "fillStyle": "solid",
+    "strokeColor": "#f08c00",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "No fit or slot:\nalternate / waitlist",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "ops_offer",
+    "x": 725,
+    "y": 1735,
+    "width": 330,
+    "height": 102,
+    "backgroundColor": "#b2f2bb",
+    "fillStyle": "solid",
+    "strokeColor": "#2f9e44",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Offer slot + fee\nsend payment link",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "cust_pay",
+    "x": 140,
+    "y": 1735,
+    "width": 330,
+    "height": 102,
+    "backgroundColor": "#a5d8ff",
+    "fillStyle": "solid",
+    "strokeColor": "#1971c2",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Reviews slot\nand pays fee",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "int_razorpay",
+    "x": 1875,
+    "y": 1715,
+    "width": 330,
+    "height": 102,
+    "backgroundColor": "#ffd8a8",
+    "fillStyle": "solid",
+    "strokeColor": "#f08c00",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Razorpay link\nstatic now, API later",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "ops_paid",
+    "x": 725,
+    "y": 1965,
+    "width": 330,
+    "height": 102,
+    "backgroundColor": "#b2f2bb",
+    "fillStyle": "solid",
+    "strokeColor": "#2f9e44",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Payment confirmed\nappointment booked",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "cust_join",
+    "x": 140,
+    "y": 1965,
+    "width": 330,
+    "height": 102,
+    "backgroundColor": "#b2f2bb",
+    "fillStyle": "solid",
+    "strokeColor": "#2f9e44",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Receives Zoom link\nand joins consult",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "doc_consult",
+    "x": 1310,
+    "y": 1965,
+    "width": 330,
+    "height": 102,
+    "backgroundColor": "#b2f2bb",
+    "fillStyle": "solid",
+    "strokeColor": "#2f9e44",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Conducts video consult\nnotes next step",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "int_zoom",
+    "x": 1875,
+    "y": 1965,
+    "width": 330,
+    "height": 102,
+    "backgroundColor": "#d0bfff",
+    "fillStyle": "solid",
+    "strokeColor": "#7950f2",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Zoom + calendar\nmanual now, API later",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "rectangle",
+    "id": "ops_close",
+    "x": 700,
+    "y": 2115,
+    "width": 380,
+    "height": 92,
+    "backgroundColor": "#eebefa",
+    "fillStyle": "solid",
+    "strokeColor": "#ae3ec9",
+    "strokeWidth": 2,
+    "roundness": {
+      "type": 3
+    },
+    "label": {
+      "text": "Close loop: feedback, follow-up,\nrecords and conversion metrics",
+      "fontSize": 19
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_discovery_intake",
+    "x": 305.0,
+    "y": 438,
+    "width": 0.0,
+    "height": 122,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0.0,
+        122
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "cust_discovery",
+      "fixedPoint": [
+        0.5,
+        1
+      ]
+    },
+    "endBinding": {
+      "elementId": "cust_intake",
+      "fixedPoint": [
+        0.5,
+        0
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_intake_lead",
+    "x": 470,
+    "y": 609.0,
+    "width": 255,
+    "height": 0.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        0.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "cust_intake",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_lead",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    },
+    "label": {
+      "text": "submit",
+      "fontSize": 16
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_lead_triage",
+    "x": 890.0,
+    "y": 658,
+    "width": 0.0,
+    "height": 127,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0.0,
+        127
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_lead",
+      "fixedPoint": [
+        0.5,
+        1
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_triage",
+      "fixedPoint": [
+        0.5,
+        0
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_triage_urgent",
+    "x": 765,
+    "y": 856.0,
+    "width": -295,
+    "height": -17.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -295,
+        -17.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#f08c00",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_triage",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "cust_urgent",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    },
+    "label": {
+      "text": "high urgency",
+      "fontSize": 16
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_urgent_whatsapp",
+    "x": 470,
+    "y": 863.5,
+    "width": 255,
+    "height": 201.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        60,
+        136.5
+      ],
+      [
+        255,
+        201.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#f08c00",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "cust_urgent",
+      "fixedPoint": [
+        1,
+        0.75
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_whatsapp",
+      "fixedPoint": [
+        0,
+        0.25
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_triage_whatsapp",
+    "x": 890.0,
+    "y": 927,
+    "width": 0.0,
+    "height": 113,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0.0,
+        113
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_triage",
+      "fixedPoint": [
+        0.5,
+        1
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_whatsapp",
+      "fixedPoint": [
+        0.5,
+        0
+      ]
+    },
+    "label": {
+      "text": "standard",
+      "fontSize": 16
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_whatsapp_reports",
+    "x": 725,
+    "y": 1064.5,
+    "width": -255,
+    "height": 0.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -255,
+        0.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_whatsapp",
+      "fixedPoint": [
+        0,
+        0.25
+      ]
+    },
+    "endBinding": {
+      "elementId": "cust_reports",
+      "fixedPoint": [
+        1,
+        0.25
+      ]
+    },
+    "label": {
+      "text": "ask",
+      "fontSize": 16
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_reports_whatsapp",
+    "x": 470,
+    "y": 1113.5,
+    "width": 255,
+    "height": 0.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        0.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "cust_reports",
+      "fixedPoint": [
+        1,
+        0.75
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_whatsapp",
+      "fixedPoint": [
+        0,
+        0.75
+      ]
+    },
+    "label": {
+      "text": "send",
+      "fontSize": 16
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_whatsapp_integration",
+    "x": 1055,
+    "y": 1089.0,
+    "width": 820,
+    "height": 0.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        820,
+        0.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#7950f2",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_whatsapp",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "int_whatsapp",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    },
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "a_whatsapp_case",
+    "x": 890.0,
+    "y": 1138,
+    "width": 0.0,
+    "height": 157,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0.0,
+        157
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_whatsapp",
+      "fixedPoint": [
+        0.5,
+        1
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_case",
+      "fixedPoint": [
+        0.5,
+        0
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_reports_case",
+    "x": 470,
+    "y": 1089.0,
+    "width": 255,
+    "height": 257.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        257.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "cust_reports",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_case",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    },
+    "label": {
+      "text": "reports + consent",
+      "fontSize": 16
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_case_review",
+    "x": 1055,
+    "y": 1346.0,
+    "width": 255,
+    "height": 0.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        0.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_case",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "doc_review",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_case_storage",
+    "x": 1055,
+    "y": 1371.5,
+    "width": 820,
+    "height": 0.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        820,
+        0.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#0ca678",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_case",
+      "fixedPoint": [
+        1,
+        0.75
+      ]
+    },
+    "endBinding": {
+      "elementId": "int_storage",
+      "fixedPoint": [
+        0,
+        0.75
+      ]
+    },
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "a_review_match",
+    "x": 1310,
+    "y": 1371.5,
+    "width": -295,
+    "height": 209.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -295,
+        209.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "doc_review",
+      "fixedPoint": [
+        0,
+        0.75
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_match",
+      "fixedPoint": [
+        1,
+        0.25
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_case_match",
+    "x": 890.0,
+    "y": 1397,
+    "width": 0.0,
+    "height": 148,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        0.0,
+        148
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_case",
+      "fixedPoint": [
+        0.5,
+        1
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_match",
+      "fixedPoint": [
+        0.5,
+        0
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_match_confirm",
+    "x": 1015,
+    "y": 1616.0,
+    "width": 295,
+    "height": -30.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        295,
+        -30.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_match",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "doc_confirm",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    },
+    "label": {
+      "text": "yes",
+      "fontSize": 16
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_match_alternate",
+    "x": 1015,
+    "y": 1651.5,
+    "width": 295,
+    "height": 109.5,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        175,
+        108.5
+      ],
+      [
+        295,
+        109.5
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#f08c00",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_match",
+      "fixedPoint": [
+        1,
+        0.75
+      ]
+    },
+    "endBinding": {
+      "elementId": "doc_alternate",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    },
+    "strokeStyle": "dashed",
+    "label": {
+      "text": "no / waitlist",
+      "fontSize": 16
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_alternate_whatsapp",
+    "x": 1310,
+    "y": 1784.0,
+    "width": -255,
+    "height": -670.5,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -130,
+        96.0
+      ],
+      [
+        -130,
+        -654.0
+      ],
+      [
+        -255,
+        -670.5
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#f08c00",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "doc_alternate",
+      "fixedPoint": [
+        0,
+        0.75
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_whatsapp",
+      "fixedPoint": [
+        1,
+        0.75
+      ]
+    },
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "a_confirm_offer",
+    "x": 1310,
+    "y": 1611.5,
+    "width": -255,
+    "height": 149.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -255,
+        149.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "doc_confirm",
+      "fixedPoint": [
+        0,
+        0.75
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_offer",
+      "fixedPoint": [
+        1,
+        0.25
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_offer_pay",
+    "x": 725,
+    "y": 1786.0,
+    "width": -255,
+    "height": 0.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -255,
+        0.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_offer",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "cust_pay",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_offer_razorpay",
+    "x": 1055,
+    "y": 1786.0,
+    "width": 820,
+    "height": -20.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        820,
+        -20.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#f08c00",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_offer",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "int_razorpay",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    },
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "a_pay_paid",
+    "x": 470,
+    "y": 1811.5,
+    "width": 255,
+    "height": 179.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        255,
+        179.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "cust_pay",
+      "fixedPoint": [
+        1,
+        0.75
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_paid",
+      "fixedPoint": [
+        0,
+        0.25
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_razorpay_paid",
+    "x": 1875,
+    "y": 1791.5,
+    "width": -820,
+    "height": 199.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -115,
+        138.5
+      ],
+      [
+        -820,
+        199.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#f08c00",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "int_razorpay",
+      "fixedPoint": [
+        0,
+        0.75
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_paid",
+      "fixedPoint": [
+        1,
+        0.25
+      ]
+    },
+    "strokeStyle": "dashed",
+    "label": {
+      "text": "webhook or manual verify",
+      "fontSize": 16
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_paid_join",
+    "x": 725,
+    "y": 2016.0,
+    "width": -255,
+    "height": 0.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -255,
+        0.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_paid",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "cust_join",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_paid_zoom",
+    "x": 1055,
+    "y": 2016.0,
+    "width": 820,
+    "height": 0.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        820,
+        0.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#7950f2",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_paid",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "int_zoom",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    },
+    "strokeStyle": "dashed"
+  },
+  {
+    "type": "arrow",
+    "id": "a_zoom_consult",
+    "x": 1875,
+    "y": 2016.0,
+    "width": -235,
+    "height": 0.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -235,
+        0.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "int_zoom",
+      "fixedPoint": [
+        0,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "doc_consult",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_join_consult",
+    "x": 470,
+    "y": 2041.5,
+    "width": 840,
+    "height": 0.0,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        840,
+        0.0
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "cust_join",
+      "fixedPoint": [
+        1,
+        0.75
+      ]
+    },
+    "endBinding": {
+      "elementId": "doc_consult",
+      "fixedPoint": [
+        0,
+        0.75
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_consult_close",
+    "x": 1310,
+    "y": 2041.5,
+    "width": -230,
+    "height": 119.5,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        -230,
+        119.5
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#1e1e1e",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "doc_consult",
+      "fixedPoint": [
+        0,
+        0.75
+      ]
+    },
+    "endBinding": {
+      "elementId": "ops_close",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    }
+  },
+  {
+    "type": "arrow",
+    "id": "a_close_storage",
+    "x": 1080,
+    "y": 2161.0,
+    "width": 795,
+    "height": -789.5,
+    "points": [
+      [
+        0,
+        0
+      ],
+      [
+        660,
+        -1.0
+      ],
+      [
+        660,
+        -796.0
+      ],
+      [
+        795,
+        -789.5
+      ]
+    ],
+    "endArrowhead": "arrow",
+    "strokeColor": "#0ca678",
+    "strokeWidth": 2,
+    "startBinding": {
+      "elementId": "ops_close",
+      "fixedPoint": [
+        1,
+        0.5
+      ]
+    },
+    "endBinding": {
+      "elementId": "int_storage",
+      "fixedPoint": [
+        0,
+        0.75
+      ]
+    },
+    "strokeStyle": "dashed"
+  }
+]

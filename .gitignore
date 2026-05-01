@@ -33,6 +33,12 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# board prototype runtime data (lazy-seeded)
+/data/
+
+# Claude scratch worktrees (each has its own .next; don't watch)
+/.claude/
+
 # vercel
 .vercel
 

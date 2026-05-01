@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Top Docs Platform
 
-## Getting Started
+Top Docs is a hobby-stage second opinion teleconsultation platform for patients who need access to premium, premier-institute trained specialists. The first product direction is a WhatsApp-first concierge workflow: capture patient requests on the web, qualify and reassure patients over WhatsApp, collect payment, then schedule a Zoom consultation.
 
-First, run the development server:
+This repo starts with a runnable Next.js prototype plus product docs. The landing page at `top-docs.in` can remain separate for now; the platform work should focus on making consultations repeatable and measurable.
+
+## Current Public Inputs
+
+- `https://top-docs.in` returned a Replit "This app isn't live yet" / 404 page when checked on 2026-04-30.
+- `https://www.instagram.com/topdocs_/` is public and shows: "Wrong diagnosis costs lives. Second opinions by India's top doctors. Trusted. Confidential. Online."
+- The business context is early demand: around 10 completed teleconsultations and a small founding doctor network.
+
+## MVP Recommendation
+
+Build Plan A+, not a full portal yet:
+
+- Patient web intake with clear premium positioning and consent language.
+- Internal operator console for leads, triage stage, doctor matching, slot status, payment status, and Zoom link status.
+- WhatsApp-first patient communication, initially human-led.
+- Static Razorpay payment link in the first pilot; generated payment links and webhooks later.
+- Manual Zoom link creation first; Zoom API once slot logic is stable.
+
+The full patient login flow can come after the workflow repeats reliably and conversion bottlenecks are visible.
+
+## Tech Stack
+
+- Next.js App Router
+- TypeScript
+- Tailwind CSS
+- lucide-react icons
+
+Future production services:
+
+- Supabase or Postgres for leads, doctors, appointments, payments, audit events, and case files.
+- WhatsApp Business API via Meta, Interakt, Twilio, or another India-friendly BSP.
+- Razorpay Payment Links and webhooks.
+- Zoom API for meeting creation.
+
+## Run Locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+pnpm install
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Useful routes:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `/` - patient-facing intake and MVP positioning
+- `/ops` - internal concierge/operator console prototype
 
-## Learn More
+## Docs
 
-To learn more about Next.js, take a look at the following resources:
+- [Strategy](docs/strategy.md)
+- [Product Spec](docs/product-spec.md)
+- [Workflow Diagram](docs/top-docs-workflow.md)
+- [Ops Playbook](docs/ops-playbook.md)
+- [Compliance Notes](docs/compliance-notes.md)
+- [Technical Plan](docs/technical-plan.md)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Status
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The UI currently uses sample data only. No database, authentication, payments, WhatsApp, or Zoom APIs are wired yet.
