@@ -14,8 +14,6 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Ignore Claude worktree scratch directories (each has its own .next).
     ".claude/**",
-    // Archived legacy code — kept for reference, excluded from build/lint.
-    "_archive/**",
   ]),
 ]);
 
