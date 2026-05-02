@@ -3,13 +3,62 @@ import path from "node:path";
 import { migrateLegacyLane } from "./lanes";
 import type { Board, Doctor, DoctorSlot, LeadCard } from "./types";
 
-// On Vercel the project filesystem is read-only at runtime; only /tmp is writable
-// (ephemeral — resets on cold start). Locally we keep the JSON file under ./data
-// so it survives `pnpm dev` restarts.
+// ---------------- Persistence backend ----------------
+//
+// Two backends, picked by env:
+//
+// 1. Upstash Redis (REST) — used when UPSTASH_REDIS_REST_URL / KV_REST_API_URL is set.
+//    This is the production-safe backend on Vercel: state survives cold starts and
+//    redeploys. Free tier (10k commands/day, 256MB) covers this prototype many
+//    times over.
+//
+// 2. JSON file fallback — for local dev (or any host without KV creds). On Vercel
+//    without KV, /tmp is used and resets on cold start (acceptable for demos but
+//    explicitly NOT durable).
+//
+// The choice is made per-call by HAS_KV; the higher-level functions getBoard /
+// saveBoard / resetBoardFile / mutateBoard are transparent to the caller.
+
+const KV_URL = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
+const KV_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
+const HAS_KV = Boolean(KV_URL && KV_TOKEN);
+const KV_KEY = "topdocs:board:v1";
+
 const DATA_DIR = process.env.VERCEL
   ? path.join("/tmp", "topdocs-data")
   : path.join(process.cwd(), "data");
 const BOARD_PATH = path.join(DATA_DIR, "board.json");
+
+async function kvGetRaw(): Promise<string | null> {
+  if (!HAS_KV) return null;
+  const res = await fetch(`${KV_URL}/get/${KV_KEY}`, {
+    headers: { Authorization: `Bearer ${KV_TOKEN}` },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const json = (await res.json()) as { result?: string | null };
+  return json.result ?? null;
+}
+
+async function kvSetRaw(value: string): Promise<void> {
+  if (!HAS_KV) return;
+  const res = await fetch(`${KV_URL}/set/${KV_KEY}`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${KV_TOKEN}`,
+      "content-type": "text/plain",
+    },
+    body: value,
+    cache: "no-store",
+  });
+  if (!res.ok) {
+    throw new Error(`KV write failed (${res.status})`);
+  }
+}
+
+export function persistenceMode(): "kv" | "file" {
+  return HAS_KV ? "kv" : "file";
+}
 
 const FIXED_NOW = "2026-05-02T09:00:00.000Z";
 
@@ -93,6 +142,25 @@ function seedDoctors(): Doctor[] {
       updatedAt: FIXED_NOW,
     },
     {
+      id: "doc_shubham_agarwal",
+      name: "Dr. Shubham Agarwal",
+      department: "Gastroenterology",
+      hospital: "PGIMER Chandigarh",
+      qualification: "MBBS, MD (Internal Medicine), DM (Gastroenterology)",
+      yearsExperience: 10,
+      expertise: "Pancreatobiliary disease, IBS, advanced therapeutic endoscopy",
+      preferredDays: ["Tue", "Thu", "Sat"],
+      preferredTimeSlot: "11:00 AM – 2:00 PM",
+      consultationFee: "₹2200",
+      phone: "919900004444",
+      email: "shubham.agarwal@example.com",
+      agreementLink: "",
+      agreementSignedAt: undefined,
+      notes: "",
+      createdAt: FIXED_NOW,
+      updatedAt: FIXED_NOW,
+    },
+    {
       id: "doc_kirti_sinha",
       name: "Dr. Kirti Sinha",
       department: "Obstetrics & Gynecology",
@@ -133,18 +201,31 @@ function seedDoctors(): Doctor[] {
   ];
 }
 
-async function ensureFile(): Promise<void> {
+async function readRaw(): Promise<string | null> {
+  if (HAS_KV) return kvGetRaw();
   try {
-    await fs.access(BOARD_PATH);
+    return await fs.readFile(BOARD_PATH, "utf8");
   } catch {
-    await fs.mkdir(DATA_DIR, { recursive: true });
-    await fs.writeFile(BOARD_PATH, JSON.stringify(seedBoard(), null, 2), "utf8");
+    return null;
   }
 }
 
+async function writeRaw(value: string): Promise<void> {
+  if (HAS_KV) {
+    await kvSetRaw(value);
+    return;
+  }
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  await fs.writeFile(BOARD_PATH, value, "utf8");
+}
+
 export async function getBoard(): Promise<Board> {
-  await ensureFile();
-  const raw = await fs.readFile(BOARD_PATH, "utf8");
+  const raw = await readRaw();
+  if (!raw) {
+    const fresh = seedBoard();
+    await writeRaw(JSON.stringify(fresh, null, 2));
+    return fresh;
+  }
   const parsed = JSON.parse(raw) as Partial<Board>;
   let needsRewrite = false;
   const leads = (parsed.leads ?? []).map((l) => {
@@ -160,20 +241,18 @@ export async function getBoard(): Promise<Board> {
     doctors: parsed.doctors ?? seedDoctors(),
   };
   if (!parsed.doctors || needsRewrite) {
-    await fs.writeFile(BOARD_PATH, JSON.stringify(board, null, 2), "utf8");
+    await writeRaw(JSON.stringify(board, null, 2));
   }
   return board;
 }
 
 export async function saveBoard(board: Board): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  await fs.writeFile(BOARD_PATH, JSON.stringify(board, null, 2), "utf8");
+  await writeRaw(JSON.stringify(board, null, 2));
 }
 
 export async function resetBoardFile(): Promise<Board> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
   const fresh = seedBoard();
-  await fs.writeFile(BOARD_PATH, JSON.stringify(fresh, null, 2), "utf8");
+  await writeRaw(JSON.stringify(fresh, null, 2));
   return fresh;
 }
 
