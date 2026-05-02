@@ -19,8 +19,38 @@ import type { Board, Doctor, DoctorSlot, LeadCard } from "./types";
 // The choice is made per-call by HAS_KV; the higher-level functions getBoard /
 // saveBoard / resetBoardFile / mutateBoard are transparent to the caller.
 
-const KV_URL = process.env.UPSTASH_REDIS_REST_URL ?? process.env.KV_REST_API_URL;
-const KV_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN ?? process.env.KV_REST_API_TOKEN;
+// Vercel's Marketplace integration may inject Upstash credentials under a
+// project-specific prefix (e.g. `topdocs-redis_REST_URL`). To be robust to
+// whatever naming the host environment chooses, we (a) check the well-known
+// names, then (b) scan all env vars for *_REST_URL pointing at upstash.io with
+// a matching *_REST_TOKEN.
+function discoverKvEnv(): { url: string; token: string; source: string } | null {
+  const wellKnown: Array<[string, string]> = [
+    ["UPSTASH_REDIS_REST_URL", "UPSTASH_REDIS_REST_TOKEN"],
+    ["KV_REST_API_URL", "KV_REST_API_TOKEN"],
+    ["STORAGE_REST_API_URL", "STORAGE_REST_API_TOKEN"],
+  ];
+  for (const [u, t] of wellKnown) {
+    if (process.env[u] && process.env[t]) {
+      return { url: process.env[u]!, token: process.env[t]!, source: u };
+    }
+  }
+  for (const key of Object.keys(process.env)) {
+    const upper = key.toUpperCase();
+    if (upper.endsWith("_REST_URL") && process.env[key]?.includes("upstash.io")) {
+      const tokenKey = key.slice(0, -"_REST_URL".length) + "_REST_TOKEN";
+      const token = process.env[tokenKey];
+      if (token) {
+        return { url: process.env[key]!, token, source: key };
+      }
+    }
+  }
+  return null;
+}
+
+const KV_DISCOVERED = discoverKvEnv();
+const KV_URL = KV_DISCOVERED?.url;
+const KV_TOKEN = KV_DISCOVERED?.token;
 const HAS_KV = Boolean(KV_URL && KV_TOKEN);
 const KV_KEY = "topdocs:board:v1";
 
@@ -58,6 +88,26 @@ async function kvSetRaw(value: string): Promise<void> {
 
 export function persistenceMode(): "kv" | "file" {
   return HAS_KV ? "kv" : "file";
+}
+
+// Diagnostics for /api/health — returns just enough context to debug
+// "is Upstash actually wired?" without leaking the credentials themselves.
+export function persistenceDiagnostics(): {
+  mode: "kv" | "file";
+  kvSource: string | null;
+  kvUrlSuffix: string | null;
+  candidateEnvKeys: string[];
+} {
+  const candidates = Object.keys(process.env).filter((k) =>
+    /(_REST_URL|_REST_TOKEN|UPSTASH|KV_)/i.test(k),
+  );
+  const urlSuffix = KV_URL ? KV_URL.replace(/^https?:\/\//, "").slice(0, 40) : null;
+  return {
+    mode: HAS_KV ? "kv" : "file",
+    kvSource: KV_DISCOVERED?.source ?? null,
+    kvUrlSuffix: urlSuffix,
+    candidateEnvKeys: candidates.sort(),
+  };
 }
 
 const FIXED_NOW = "2026-05-02T09:00:00.000Z";
