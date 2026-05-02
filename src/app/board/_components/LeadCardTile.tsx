@@ -72,9 +72,14 @@ export function LeadCardTile({
               patient-led
             </Pill>
           ) : null}
-          {lead.appointment ? (
-            <Pill bg="var(--color-primary-soft)" fg="var(--color-primary-deep)">
-              dr ✓
+          {lead.shortlistSentAt ? (
+            <Pill bg="var(--color-line-soft)" fg="var(--color-ink-soft)">
+              link sent
+            </Pill>
+          ) : null}
+          {lead.selectedDoctorId && !lead.payment?.receivedAt ? (
+            <Pill bg="var(--color-warm-soft)" fg="var(--color-amber)">
+              held
             </Pill>
           ) : null}
           {lead.payment?.receivedAt ? (
@@ -82,9 +87,9 @@ export function LeadCardTile({
               paid
             </Pill>
           ) : null}
-          {lead.prescription?.sentAt ? (
-            <Pill bg="#efe3f4" fg="var(--color-violet)">
-              rx
+          {lead.zoom?.link ? (
+            <Pill bg="var(--color-primary-soft)" fg="var(--color-primary-deep)">
+              zoom
             </Pill>
           ) : null}
         </div>

@@ -20,6 +20,7 @@ export function DoctorDrawer({ doctor, pending, onClose, onSave, onDelete }: Pro
 
   const [name, setName] = useState(initial?.name ?? "");
   const [department, setDepartment] = useState(initial?.department ?? "");
+  const [hospital, setHospital] = useState(initial?.hospital ?? "");
   const [qualification, setQualification] = useState(initial?.qualification ?? "");
   const [yearsExperience, setYearsExperience] = useState<string>(
     initial?.yearsExperience !== undefined ? String(initial.yearsExperience) : "",
@@ -46,6 +47,7 @@ export function DoctorDrawer({ doctor, pending, onClose, onSave, onDelete }: Pro
     const input: DoctorInput = {
       name: name.trim(),
       department: department.trim(),
+      hospital: hospital.trim() || undefined,
       qualification: qualification.trim() || undefined,
       yearsExperience: yearsExperience.trim() ? Number(yearsExperience) : undefined,
       expertise: expertise.trim() || undefined,
@@ -86,6 +88,9 @@ export function DoctorDrawer({ doctor, pending, onClose, onSave, onDelete }: Pro
                 <input value={department} onChange={(e) => setDepartment(e.target.value)} placeholder="Cardiology, Gastro, …" className="board-input" />
               </Field>
             </Grid>
+            <Field label="Hospital affiliation">
+              <input value={hospital} onChange={(e) => setHospital(e.target.value)} placeholder="AIIMS Delhi, PGIMER Chandigarh, Tata Memorial, …" className="board-input" />
+            </Field>
           </Section>
 
           <Section title="Credentials">

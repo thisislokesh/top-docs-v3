@@ -1,13 +1,38 @@
 "use server";
 
+import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { draftReply } from "@/lib/board/gemini";
 import { checkGate } from "@/lib/board/lanes";
-import { findLead, mutateBoard, newId, resetBoardFile, getBoard } from "@/lib/board/store";
+import {
+  findDoctor,
+  findLead,
+  getOrCreateSlots,
+  getBoard,
+  isSlotFree,
+  mutateBoard,
+  newId,
+  resetBoardFile,
+} from "@/lib/board/store";
+import { buildConfirmationMessage, buildShortlistMessage } from "@/lib/board/prompts";
 import type { AdvancePayload, Board, Doctor, LaneId, LeadSource, Message } from "@/lib/board/types";
 
 function nowIso(): string {
   return new Date().toISOString();
+}
+
+async function deriveBaseUrl(): Promise<string> {
+  if (process.env.NEXT_PUBLIC_APP_URL) return process.env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "");
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
+  try {
+    const h = await headers();
+    const host = h.get("x-forwarded-host") ?? h.get("host");
+    const proto = h.get("x-forwarded-proto") ?? "http";
+    if (host) return `${proto}://${host}`;
+  } catch {
+    // headers() is only callable inside a request scope; fallback.
+  }
+  return "http://localhost:3000";
 }
 
 export async function fetchBoard(): Promise<Board> {
@@ -23,10 +48,10 @@ export async function createLead(input: {
   concern: string;
   source: LeadSource;
   initialInboundMessage?: string;
-}): Promise<Board> {
+}): Promise<{ board: Board; leadId: string }> {
+  const newLeadId = newId("lead");
   const board = await mutateBoard(async (b) => {
     const patientInitiated = input.source === "direct_whatsapp";
-    const lane: LaneId = patientInitiated ? "qualification" : "new_inquiry";
     const messages: Message[] = [];
     if (patientInitiated && input.initialInboundMessage?.trim()) {
       messages.push({
@@ -37,7 +62,7 @@ export async function createLead(input: {
       });
     }
     b.leads.push({
-      id: newId("lead"),
+      id: newLeadId,
       patientName: input.patientName.trim(),
       phone: input.phone.replace(/[^\d]/g, ""),
       email: input.email?.trim() || undefined,
@@ -46,7 +71,7 @@ export async function createLead(input: {
       concern: input.concern.trim(),
       source: input.source,
       patientInitiated,
-      lane,
+      lane: "new_inquiry",
       messages,
       createdAt: nowIso(),
       updatedAt: nowIso(),
@@ -55,7 +80,7 @@ export async function createLead(input: {
   });
   revalidatePath("/board");
   revalidatePath("/board/patients");
-  return board;
+  return { board, leadId: newLeadId };
 }
 
 export async function addInboundMessage(leadId: string, body: string): Promise<Board> {
@@ -101,6 +126,128 @@ export async function draftAiReply(leadId: string): Promise<{ text: string; ok: 
   const board = await getBoard();
   const lead = findLead(board, leadId);
   return draftReply(lead);
+}
+
+// Pick up to 3 doctors whose department matches the lead's specialty (case-insensitive),
+// build the WhatsApp shortlist message with a /book/<leadId> link, persist it on the lead.
+export async function generateShortlistMessage(leadId: string): Promise<Board> {
+  const baseUrl = await deriveBaseUrl();
+  const bookingUrl = `${baseUrl}/book/${leadId}`;
+
+  const board = await mutateBoard(async (b) => {
+    const lead = findLead(b, leadId);
+    const wanted = (lead.specialty ?? "").trim().toLowerCase();
+    const matches = b.doctors.filter((d) => d.department.trim().toLowerCase() === wanted);
+    const shortlist = matches.slice(0, 3);
+    if (shortlist.length === 0) {
+      // Fall back to ANY 3 doctors so ops can still show the patient something.
+      shortlist.push(...b.doctors.slice(0, 3));
+    }
+    lead.shortlistDoctorIds = shortlist.map((d) => d.id);
+    lead.shortlistMessage = buildShortlistMessage(lead, shortlist, bookingUrl);
+    lead.updatedAt = nowIso();
+    return b;
+  });
+  revalidatePath("/board");
+  return board;
+}
+
+// Mark the shortlist as sent and advance lane.
+export async function markShortlistSent(leadId: string): Promise<Board> {
+  const board = await mutateBoard(async (b) => {
+    const lead = findLead(b, leadId);
+    if (!lead.shortlistDoctorIds?.length) {
+      throw new Error("Generate the shortlist first.");
+    }
+    lead.shortlistSentAt = nowIso();
+    if (lead.lane === "new_inquiry") lead.lane = "link_sent";
+    lead.updatedAt = nowIso();
+    return b;
+  });
+  revalidatePath("/board");
+  return board;
+}
+
+// Patient picks a slot on /book/[leadId]. Hold the slot for 30 minutes,
+// set lead.appointment, advance lane to booking_held.
+export async function holdSlot(
+  leadId: string,
+  doctorId: string,
+  slotStartsAt: string,
+): Promise<{ board?: Board; error?: string }> {
+  let error: string | undefined;
+  const board = await mutateBoard(async (b) => {
+    const lead = findLead(b, leadId);
+    const doctor = findDoctor(b, doctorId);
+
+    const allSlots = getOrCreateSlots(doctor);
+    const slot = allSlots.find((s) => s.startsAt === slotStartsAt);
+    if (!slot) {
+      error = "That slot is no longer available.";
+      return b;
+    }
+    if (!isSlotFree(slot)) {
+      error = "That slot was just taken — please pick another.";
+      return b;
+    }
+
+    // Persist slot list onto the doctor (in case it was generated lazily).
+    doctor.slots = allSlots.map((s) =>
+      s.startsAt === slotStartsAt
+        ? { ...s, heldUntil: new Date(Date.now() + 30 * 60_000).toISOString() }
+        : s,
+    );
+    doctor.updatedAt = nowIso();
+
+    lead.selectedDoctorId = doctorId;
+    lead.selectedSlotStartsAt = slotStartsAt;
+    lead.appointment = {
+      doctorName: doctor.name,
+      specialty: doctor.department,
+      scheduledFor: slotStartsAt,
+      fee: doctor.consultationFee ?? "",
+      patientConfirmed: true,
+    };
+    lead.payment = {
+      ...(lead.payment ?? {}),
+      razorpayLink: process.env.NEXT_PUBLIC_RAZORPAY_LINK ?? lead.payment?.razorpayLink,
+      amount: doctor.consultationFee ?? lead.payment?.amount,
+    };
+    lead.lane = "booking_held";
+    lead.updatedAt = nowIso();
+    return b;
+  });
+  if (error) return { error };
+  revalidatePath("/board");
+  revalidatePath(`/book/${leadId}`);
+  return { board };
+}
+
+// Ops marks payment received → finalize slot booking, regenerate confirmation message, advance lane.
+export async function confirmPaymentReceived(leadId: string): Promise<Board> {
+  const board = await mutateBoard(async (b) => {
+    const lead = findLead(b, leadId);
+    if (!lead.selectedDoctorId || !lead.selectedSlotStartsAt) {
+      throw new Error("No slot held for this lead yet.");
+    }
+    const doctor = findDoctor(b, lead.selectedDoctorId);
+    const allSlots = getOrCreateSlots(doctor);
+    doctor.slots = allSlots.map((s) =>
+      s.startsAt === lead.selectedSlotStartsAt
+        ? { ...s, heldUntil: undefined, bookedByLeadId: lead.id }
+        : s,
+    );
+    doctor.updatedAt = nowIso();
+
+    lead.payment = { ...(lead.payment ?? {}), receivedAt: nowIso() };
+    lead.confirmationMessage = buildConfirmationMessage(lead, doctor);
+    lead.lane = "paid";
+    lead.updatedAt = nowIso();
+    return b;
+  });
+  revalidatePath("/board");
+  revalidatePath("/board/patients");
+  return board;
 }
 
 export async function advanceLane(
@@ -165,70 +312,15 @@ export async function resetBoard(): Promise<Board> {
   return fresh;
 }
 
-export async function attachPaymentLink(
-  leadId: string,
-  link: string,
-  amount: string,
-): Promise<Board> {
-  const board = await mutateBoard(async (b) => {
-    const lead = findLead(b, leadId);
-    lead.payment = { ...(lead.payment ?? {}), razorpayLink: link.trim(), amount: amount.trim() };
-    lead.updatedAt = nowIso();
-    return b;
-  });
-  revalidatePath("/board");
-  return board;
-}
-
-export async function markPaymentReceived(leadId: string): Promise<Board> {
-  const board = await mutateBoard(async (b) => {
-    const lead = findLead(b, leadId);
-    if (!lead.payment?.razorpayLink) throw new Error("Attach a Razorpay link first.");
-    lead.payment = { ...lead.payment, receivedAt: nowIso() };
-    lead.updatedAt = nowIso();
-    return b;
-  });
-  revalidatePath("/board");
-  return board;
-}
-
 export async function attachZoomLink(leadId: string, link: string): Promise<Board> {
   const board = await mutateBoard(async (b) => {
     const lead = findLead(b, leadId);
     lead.zoom = { ...(lead.zoom ?? {}), link: link.trim(), sentAt: nowIso() };
-    lead.updatedAt = nowIso();
-    return b;
-  });
-  revalidatePath("/board");
-  return board;
-}
-
-export async function attachPrescription(
-  leadId: string,
-  link: string,
-  notes: string,
-): Promise<Board> {
-  const board = await mutateBoard(async (b) => {
-    const lead = findLead(b, leadId);
-    lead.prescription = {
-      ...(lead.prescription ?? {}),
-      link: link.trim() || undefined,
-      notes: notes.trim() || undefined,
-      sentAt: nowIso(),
-    };
-    lead.updatedAt = nowIso();
-    return b;
-  });
-  revalidatePath("/board");
-  revalidatePath("/board/patients");
-  return board;
-}
-
-export async function setAppointmentConfirmed(leadId: string, confirmed: boolean): Promise<Board> {
-  const board = await mutateBoard(async (b) => {
-    const lead = findLead(b, leadId);
-    if (!lead.appointment) throw new Error("No appointment to confirm.");
-    lead.appointment.patientConfirmed = confirmed;
+    // Regenerate the confirmation message so it now includes the Zoom link.
+    const doctor = lead.selectedDoctorId
+      ? b.doctors.find((d) => d.id === lead.selectedDoctorId)
+      : undefined;
+    lead.confirmationMessage = buildConfirmationMessage(lead, doctor);
     lead.updatedAt = nowIso();
     return b;
   });

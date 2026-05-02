@@ -6,17 +6,16 @@ import type { AdvancePayload, Board, LaneId, LeadSource } from "@/lib/board/type
 import {
   addInboundMessage,
   advanceLane,
-  attachPaymentLink,
-  attachPrescription,
   attachZoomLink,
+  confirmPaymentReceived,
   createLead,
   draftAiReply,
+  generateShortlistMessage,
   markCompleted,
   markLost,
-  markPaymentReceived,
+  markShortlistSent,
   resetBoard,
   sendOutboundMessage,
-  setAppointmentConfirmed,
 } from "../actions";
 import { LaneColumn } from "./LaneColumn";
 import { LeadDrawer } from "./LeadDrawer";
@@ -84,11 +83,15 @@ export function BoardClient({ initial, hasGeminiKey }: { initial: Board; hasGemi
   }) =>
     new Promise<void>((resolve) => {
       run(
-        () => createLead(input),
+        async () => {
+          const created = await createLead(input);
+          // Auto-generate the shortlist for the new lead so ops sees it ready to send.
+          return generateShortlistMessage(created.leadId);
+        },
         (b) => {
           applyBoard(b);
           setShowNew(false);
-          flash("Lead created");
+          flash("Lead created — shortlist drafted");
           resolve();
         },
       );
@@ -141,39 +144,39 @@ export function BoardClient({ initial, hasGeminiKey }: { initial: Board; hasGemi
     });
   };
 
-  const handleAttachPayment = (leadId: string) => async (link: string, amount: string) => {
+  const handleGenerateShortlist = (leadId: string) => async () => {
     await new Promise<void>((resolve) => {
       run(
-        () => attachPaymentLink(leadId, link, amount),
+        () => generateShortlistMessage(leadId),
         (b) => {
           applyBoard(b);
-          flash("Payment link saved");
+          flash("Shortlist regenerated");
           resolve();
         },
       );
     });
   };
 
-  const handleMarkPaid = (leadId: string) => async () => {
+  const handleMarkShortlistSent = (leadId: string) => async () => {
     await new Promise<void>((resolve) => {
       run(
-        () => markPaymentReceived(leadId),
+        () => markShortlistSent(leadId),
         (b) => {
           applyBoard(b);
-          flash("Payment marked received");
+          flash("Marked as sent");
           resolve();
         },
       );
     });
   };
 
-  const handleAttachPrescription = (leadId: string) => async (link: string, notes: string) => {
+  const handleConfirmPayment = (leadId: string) => async () => {
     await new Promise<void>((resolve) => {
       run(
-        () => attachPrescription(leadId, link, notes),
+        () => confirmPaymentReceived(leadId),
         (b) => {
           applyBoard(b);
-          flash("Prescription marked sent");
+          flash("Payment confirmed");
           resolve();
         },
       );
@@ -187,19 +190,6 @@ export function BoardClient({ initial, hasGeminiKey }: { initial: Board; hasGemi
         (b) => {
           applyBoard(b);
           flash("Zoom link saved");
-          resolve();
-        },
-      );
-    });
-  };
-
-  const handleConfirmAppt = (leadId: string) => async (confirmed: boolean) => {
-    await new Promise<void>((resolve) => {
-      run(
-        () => setAppointmentConfirmed(leadId, confirmed),
-        (b) => {
-          applyBoard(b);
-          flash(confirmed ? "Appointment confirmed" : "Appointment unconfirmed");
           resolve();
         },
       );
@@ -257,7 +247,7 @@ export function BoardClient({ initial, hasGeminiKey }: { initial: Board; hasGemi
               Operations Board
             </h1>
             <p className="text-[12.5px] text-[var(--color-ink-soft)] mt-1.5">
-              Every patient, from first inquiry to post-consult prescription.
+              Inquiry → shortlist → patient picks → paid → call. Five lanes.
             </p>
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -325,11 +315,10 @@ export function BoardClient({ initial, hasGeminiKey }: { initial: Board; hasGemi
           onAddInbound={handleAddInbound(selected.id)}
           onDraftAi={handleDraftAi(selected.id)}
           onAdvance={handleAdvance(selected.id)}
-          onAttachPayment={handleAttachPayment(selected.id)}
-          onMarkPaid={handleMarkPaid(selected.id)}
+          onGenerateShortlist={handleGenerateShortlist(selected.id)}
+          onMarkShortlistSent={handleMarkShortlistSent(selected.id)}
+          onConfirmPayment={handleConfirmPayment(selected.id)}
           onAttachZoom={handleAttachZoom(selected.id)}
-          onAttachPrescription={handleAttachPrescription(selected.id)}
-          onConfirmAppointment={handleConfirmAppt(selected.id)}
           onMarkLost={handleMarkLost(selected.id)}
           onMarkCompleted={handleMarkCompleted(selected.id)}
         />

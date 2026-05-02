@@ -15,11 +15,10 @@ type Props = {
   onAddInbound: (body: string) => Promise<void>;
   onDraftAi: () => Promise<{ text: string; ok: boolean; note?: string }>;
   onAdvance: (toLane: LaneId, payload?: AdvancePayload) => Promise<void>;
-  onAttachPayment: (link: string, amount: string) => Promise<void>;
-  onMarkPaid: () => Promise<void>;
+  onGenerateShortlist: () => Promise<void>;
+  onMarkShortlistSent: () => Promise<void>;
+  onConfirmPayment: () => Promise<void>;
   onAttachZoom: (link: string) => Promise<void>;
-  onAttachPrescription: (link: string, notes: string) => Promise<void>;
-  onConfirmAppointment: (confirmed: boolean) => Promise<void>;
   onMarkLost: (reason: string) => Promise<void>;
   onMarkCompleted: () => Promise<void>;
 };
@@ -27,6 +26,19 @@ type Props = {
 export function LeadDrawer(props: Props) {
   const { lead, onClose } = props;
   const meta = getLaneMeta(lead.lane);
+
+  // Derive booking URL from the current host once at render. Safe in a "use client"
+  // tree because effects/event handlers see window after hydration; for the initial
+  // SSR-paint we fall back to a relative path.
+  const bookingUrl =
+    typeof window !== "undefined"
+      ? `${window.location.origin}/book/${lead.id}`
+      : `/book/${lead.id}`;
+
+  const selectedDoctor = lead.selectedDoctorId
+    ? props.doctors.find((d) => d.id === lead.selectedDoctorId)
+    : undefined;
+
   return (
     <>
       <div
@@ -71,37 +83,29 @@ export function LeadDrawer(props: Props) {
             <h3 className="text-[13px] font-semibold uppercase tracking-wide text-[#5b6360]">Patient summary</h3>
             <div className="mt-2 rounded-lg border border-[#e6e7e3] bg-[#f7f8f6] p-3 text-[13px] leading-snug space-y-1">
               <p><span className="text-[#7a807d]">Concern:</span> {lead.concern}</p>
-              {lead.symptomsSummary ? (
-                <p><span className="text-[#7a807d]">Symptoms:</span> {lead.symptomsSummary}</p>
-              ) : null}
-              {lead.reportLinks?.length ? (
-                <div>
-                  <span className="text-[#7a807d]">Reports:</span>
-                  <ul className="ml-4 list-disc">
-                    {lead.reportLinks.map((r, i) => (
-                      <li key={i} className="break-all">{r}</li>
-                    ))}
-                  </ul>
-                </div>
+              {lead.shortlistSentAt ? (
+                <p>
+                  <span className="text-[#7a807d]">Shortlist sent:</span>{" "}
+                  {new Date(lead.shortlistSentAt).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                </p>
               ) : null}
               {lead.appointment ? (
                 <p>
-                  <span className="text-[#7a807d]">Appointment:</span> {lead.appointment.doctorName} ({lead.appointment.specialty}) · {new Date(lead.appointment.scheduledFor).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })} · {lead.appointment.fee}
+                  <span className="text-[#7a807d]">Appointment:</span>{" "}
+                  {lead.appointment.doctorName}
+                  {selectedDoctor?.hospital ? ` (${selectedDoctor.hospital})` : ""} ·{" "}
+                  {new Date(lead.appointment.scheduledFor).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}
+                  {" · "}
+                  {lead.appointment.fee}
                 </p>
               ) : null}
               {lead.payment?.receivedAt ? (
                 <p><span className="text-[#7a807d]">Payment:</span> received ({lead.payment.amount ?? "—"})</p>
               ) : lead.payment?.razorpayLink ? (
-                <p><span className="text-[#7a807d]">Payment:</span> link sent · awaiting</p>
+                <p><span className="text-[#7a807d]">Payment:</span> link with patient · awaiting</p>
               ) : null}
               {lead.zoom?.link ? (
                 <p className="break-all"><span className="text-[#7a807d]">Zoom:</span> {lead.zoom.link}</p>
-              ) : null}
-              {lead.prescription?.sentAt ? (
-                <p className="break-all">
-                  <span className="text-[#7a807d]">Prescription:</span> sent
-                  {lead.prescription.link ? ` · ${lead.prescription.link}` : ""}
-                </p>
               ) : null}
               {lead.lostReason ? (
                 <p><span className="text-[#7a807d]">Lost:</span> {lead.lostReason}</p>
@@ -121,13 +125,13 @@ export function LeadDrawer(props: Props) {
           <StageGateForm
             lead={lead}
             doctors={props.doctors}
+            bookingUrl={bookingUrl}
             pending={props.pending}
             onAdvance={props.onAdvance}
-            onAttachPayment={props.onAttachPayment}
-            onMarkPaid={props.onMarkPaid}
+            onGenerateShortlist={props.onGenerateShortlist}
+            onMarkShortlistSent={props.onMarkShortlistSent}
+            onConfirmPayment={props.onConfirmPayment}
             onAttachZoom={props.onAttachZoom}
-            onAttachPrescription={props.onAttachPrescription}
-            onConfirmAppointment={props.onConfirmAppointment}
             onMarkLost={props.onMarkLost}
             onMarkCompleted={props.onMarkCompleted}
           />

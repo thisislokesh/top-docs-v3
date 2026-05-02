@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createLead } from "../board/actions";
+import { createLead, generateShortlistMessage } from "../board/actions";
 
 export async function submitConsultationRequest(formData: FormData): Promise<void> {
   const fullName = String(formData.get("fullName") ?? "").trim();
@@ -14,7 +14,7 @@ export async function submitConsultationRequest(formData: FormData): Promise<voi
     redirect("/request?error=missing");
   }
 
-  await createLead({
+  const created = await createLead({
     patientName: fullName,
     phone,
     email: email || undefined,
@@ -22,6 +22,14 @@ export async function submitConsultationRequest(formData: FormData): Promise<voi
     concern: symptoms,
     source: "landing_form",
   });
+
+  // Auto-build the doctor shortlist for this patient so ops sees a ready-to-send
+  // WhatsApp message + booking link the moment the lead lands in the dashboard.
+  try {
+    await generateShortlistMessage(created.leadId);
+  } catch {
+    // Non-fatal: lead is created, ops can manually regenerate from the dashboard.
+  }
 
   redirect("/request?ok=1");
 }

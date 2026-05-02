@@ -1,6 +1,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import type { Board, Doctor, LeadCard } from "./types";
+import { migrateLegacyLane } from "./lanes";
+import type { Board, Doctor, DoctorSlot, LeadCard } from "./types";
 
 // On Vercel the project filesystem is read-only at runtime; only /tmp is writable
 // (ephemeral — resets on cold start). Locally we keep the JSON file under ./data
@@ -10,7 +11,7 @@ const DATA_DIR = process.env.VERCEL
   : path.join(process.cwd(), "data");
 const BOARD_PATH = path.join(DATA_DIR, "board.json");
 
-const FIXED_NOW = "2026-05-01T09:00:00.000Z";
+const FIXED_NOW = "2026-05-02T09:00:00.000Z";
 
 function seedBoard(): Board {
   const leads: LeadCard[] = [
@@ -37,7 +38,7 @@ function seedBoard(): Board {
       concern: "Chronic right-knee pain, considering surgery.",
       source: "direct_whatsapp",
       patientInitiated: true,
-      lane: "qualification",
+      lane: "link_sent",
       messages: [
         {
           id: "msg_rahul_1",
@@ -58,37 +59,11 @@ function seedBoard(): Board {
       concern: "Reviewing chemo regimen options post first-cycle reaction.",
       source: "landing_form",
       patientInitiated: false,
-      lane: "qualified",
+      lane: "link_sent",
       symptomsSummary:
         "Stage 2 breast cancer, completed first chemo cycle, severe nausea & fatigue. Wants second opinion on regimen change.",
       reportLinks: ["https://drive.google.com/anita-pathology-report.pdf (placeholder)"],
-      messages: [
-        {
-          id: "msg_anita_1",
-          direction: "outbound",
-          body: "Hi Anita, this is Top Docs concierge. Thanks for reaching out — could you share a bit about what's been happening?",
-          createdAt: "2026-04-29T10:00:00.000Z",
-        },
-        {
-          id: "msg_anita_2",
-          direction: "inbound",
-          body: "Hi, yes — finished one cycle, terrible nausea. Want another oncologist's view before continuing.",
-          createdAt: "2026-04-29T10:30:00.000Z",
-        },
-        {
-          id: "msg_anita_3",
-          direction: "outbound",
-          body: "Understood. We'll line up a senior oncologist for you. Could you share the discharge summary and pathology report?",
-          createdAt: "2026-04-29T10:45:00.000Z",
-        },
-        {
-          id: "msg_anita_4",
-          direction: "inbound",
-          body: "Sharing now. Please suggest someone soon, next cycle is in 8 days.",
-          createdAt: "2026-04-29T11:05:00.000Z",
-          aiGenerated: false,
-        },
-      ],
+      messages: [],
       createdAt: "2026-04-29T09:55:00.000Z",
       updatedAt: "2026-04-29T11:05:00.000Z",
     },
@@ -102,6 +77,7 @@ function seedDoctors(): Doctor[] {
       id: "doc_shubham_garg",
       name: "Dr. Shubham Garg",
       department: "Gastroenterology",
+      hospital: "AIIMS Delhi",
       qualification: "MBBS, MD (Internal Medicine), DM (Gastroenterology)",
       yearsExperience: 12,
       expertise: "IBD, fatty liver, upper & lower GI endoscopy, second opinions on chronic GI conditions",
@@ -120,6 +96,7 @@ function seedDoctors(): Doctor[] {
       id: "doc_kirti_sinha",
       name: "Dr. Kirti Sinha",
       department: "Obstetrics & Gynecology",
+      hospital: "PGIMER Chandigarh",
       qualification: "MBBS, MS (Obstetrics & Gynecology)",
       yearsExperience: 9,
       expertise: "High-risk pregnancy, fertility evaluation, laparoscopic gynae surgery",
@@ -128,6 +105,25 @@ function seedDoctors(): Doctor[] {
       consultationFee: "₹2000",
       phone: "919900002222",
       email: "kirti.sinha@example.com",
+      agreementLink: "",
+      agreementSignedAt: undefined,
+      notes: "",
+      createdAt: FIXED_NOW,
+      updatedAt: FIXED_NOW,
+    },
+    {
+      id: "doc_ananya_iyer",
+      name: "Dr. Ananya Iyer",
+      department: "Oncology",
+      hospital: "Tata Memorial",
+      qualification: "MBBS, MD (Medicine), DM (Medical Oncology)",
+      yearsExperience: 14,
+      expertise: "Solid tumour second opinions, breast & GI oncology, regimen reviews",
+      preferredDays: ["Mon", "Tue", "Thu"],
+      preferredTimeSlot: "5:00 PM – 8:00 PM",
+      consultationFee: "₹3000",
+      phone: "919900003333",
+      email: "ananya.iyer@example.com",
       agreementLink: "",
       agreementSignedAt: undefined,
       notes: "",
@@ -150,12 +146,20 @@ export async function getBoard(): Promise<Board> {
   await ensureFile();
   const raw = await fs.readFile(BOARD_PATH, "utf8");
   const parsed = JSON.parse(raw) as Partial<Board>;
+  let needsRewrite = false;
+  const leads = (parsed.leads ?? []).map((l) => {
+    const newLane = migrateLegacyLane(l.lane as unknown as string);
+    if (newLane !== l.lane) {
+      needsRewrite = true;
+      return { ...l, lane: newLane };
+    }
+    return l;
+  });
   const board: Board = {
-    leads: parsed.leads ?? [],
-    doctors: parsed.doctors ?? [],
+    leads,
+    doctors: parsed.doctors ?? seedDoctors(),
   };
-  if (!parsed.doctors) {
-    board.doctors = seedDoctors();
+  if (!parsed.doctors || needsRewrite) {
     await fs.writeFile(BOARD_PATH, JSON.stringify(board, null, 2), "utf8");
   }
   return board;
@@ -188,6 +192,81 @@ export function findLead(board: Board, leadId: string): LeadCard {
   return lead;
 }
 
+export function findDoctor(board: Board, doctorId: string): Doctor {
+  const doc = board.doctors.find((d) => d.id === doctorId);
+  if (!doc) throw new Error(`Doctor not found: ${doctorId}`);
+  return doc;
+}
+
 export function newId(prefix: string): string {
   return `${prefix}_${Math.random().toString(36).slice(2, 9)}${Date.now().toString(36).slice(-4)}`;
+}
+
+// ---------------- Slot generation ----------------
+
+const DAY_INDEX: Record<string, number> = {
+  Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6,
+};
+
+// Parse "6:00 PM – 9:00 PM" or "10:00 AM - 1:00 PM" into [startHour, endHour] (24h floats).
+function parseTimeRange(input: string | undefined): [number, number] {
+  if (!input) return [18, 21];
+  const cleaned = input.replace(/–/g, "-");
+  const m = cleaned.match(/(\d{1,2})(?::(\d{2}))?\s*(AM|PM)\s*-\s*(\d{1,2})(?::(\d{2}))?\s*(AM|PM)/i);
+  if (!m) return [18, 21];
+  const to24 = (h: number, mer: string) => {
+    const upper = mer.toUpperCase();
+    if (upper === "PM" && h !== 12) return h + 12;
+    if (upper === "AM" && h === 12) return 0;
+    return h;
+  };
+  const startHour = to24(parseInt(m[1], 10), m[3]) + (m[2] ? parseInt(m[2], 10) / 60 : 0);
+  const endHour = to24(parseInt(m[4], 10), m[6]) + (m[5] ? parseInt(m[5], 10) / 60 : 0);
+  return [startHour, endHour];
+}
+
+// Returns a list of generated slots (without booking metadata) for the next `days` days
+// based on the doctor's preferredDays + preferredTimeSlot. 30-minute slots.
+function generateSlots(doctor: Doctor, days = 14): DoctorSlot[] {
+  const [startH, endH] = parseTimeRange(doctor.preferredTimeSlot);
+  const dayIndices = doctor.preferredDays
+    .map((d) => DAY_INDEX[d])
+    .filter((i) => i !== undefined);
+  if (dayIndices.length === 0) return [];
+
+  const out: DoctorSlot[] = [];
+  const now = new Date();
+  for (let dayOffset = 1; dayOffset <= days; dayOffset++) {
+    const day = new Date(now);
+    day.setDate(now.getDate() + dayOffset);
+    if (!dayIndices.includes(day.getDay())) continue;
+    for (let h = startH; h + 0.5 <= endH; h += 0.5) {
+      const slot = new Date(day);
+      slot.setHours(Math.floor(h), (h % 1) * 60, 0, 0);
+      out.push({
+        startsAt: slot.toISOString(),
+        durationMinutes: 30,
+      });
+    }
+  }
+  return out;
+}
+
+// Returns the doctor's slot list, freshly generating any future slots that
+// don't yet exist while preserving existing booked/held entries.
+export function getOrCreateSlots(doctor: Doctor): DoctorSlot[] {
+  const fresh = generateSlots(doctor);
+  if (!doctor.slots || doctor.slots.length === 0) return fresh;
+  // Preserve existing slots; merge in any new generated ones not already represented.
+  const existingKeys = new Set(doctor.slots.map((s) => s.startsAt));
+  const added = fresh.filter((s) => !existingKeys.has(s.startsAt));
+  return [...doctor.slots, ...added].sort((a, b) =>
+    a.startsAt.localeCompare(b.startsAt),
+  );
+}
+
+export function isSlotFree(slot: DoctorSlot): boolean {
+  if (slot.bookedByLeadId) return false;
+  if (slot.heldUntil && new Date(slot.heldUntil).getTime() > Date.now()) return false;
+  return true;
 }

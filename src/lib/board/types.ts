@@ -1,13 +1,9 @@
 export type LaneId =
   | "new_inquiry"
-  | "qualification"
-  | "qualified"
-  | "details_collected"
-  | "appointment_proposed"
-  | "payment_pending"
-  | "payment_received"
+  | "link_sent"
+  | "booking_held"
+  | "paid"
   | "zoom_scheduled"
-  | "prescription_pending"
   | "completed"
   | "lost";
 
@@ -62,19 +58,33 @@ export type LeadCard = {
   messages: Message[];
   symptomsSummary?: string;
   reportLinks?: string[];
+  shortlistMessage?: string;
+  shortlistDoctorIds?: string[];
+  shortlistSentAt?: string;
+  selectedDoctorId?: string;
+  selectedSlotStartsAt?: string;
   appointment?: Appointment;
   payment?: PaymentInfo;
   zoom?: ZoomInfo;
   prescription?: PrescriptionInfo;
+  confirmationMessage?: string;
   lostReason?: string;
   createdAt: string;
   updatedAt: string;
+};
+
+export type DoctorSlot = {
+  startsAt: string;
+  durationMinutes: number;
+  bookedByLeadId?: string;
+  heldUntil?: string;
 };
 
 export type Doctor = {
   id: string;
   name: string;
   department: string;
+  hospital?: string;
   qualification?: string;
   yearsExperience?: number;
   expertise?: string;
@@ -86,6 +96,7 @@ export type Doctor = {
   agreementLink?: string;
   agreementSignedAt?: string;
   notes?: string;
+  slots?: DoctorSlot[];
   createdAt: string;
   updatedAt: string;
 };

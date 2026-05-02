@@ -138,6 +138,9 @@ function DoctorCard({ doctor, onEdit }: { doctor: Doctor; onEdit: () => void }) 
         <div className="min-w-0">
           <div className="font-semibold text-[15px] text-[#172321]">{doctor.name}</div>
           <div className="text-[12px] uppercase tracking-wide text-[#5b6360] mt-0.5">{doctor.department}</div>
+          {doctor.hospital ? (
+            <div className="text-[11.5px] text-[#3b423f] mt-0.5">{doctor.hospital}</div>
+          ) : null}
         </div>
         <span
           className={`text-[10.5px] font-medium px-2 py-0.5 rounded-full ${
