@@ -224,23 +224,29 @@ export async function holdSlot(
 }
 
 // Ops marks payment received → finalize slot booking, regenerate confirmation message, advance lane.
+// Designed to never throw on missing booking state (which can happen on Vercel
+// after a cold start clears /tmp). The lead still advances; only the slot-booking
+// bookkeeping is skipped when the data isn't there.
 export async function confirmPaymentReceived(leadId: string): Promise<Board> {
   const board = await mutateBoard(async (b) => {
     const lead = findLead(b, leadId);
-    if (!lead.selectedDoctorId || !lead.selectedSlotStartsAt) {
-      throw new Error("No slot held for this lead yet.");
+
+    let matchedDoctor: Doctor | undefined;
+    if (lead.selectedDoctorId && lead.selectedSlotStartsAt) {
+      matchedDoctor = b.doctors.find((d) => d.id === lead.selectedDoctorId);
+      if (matchedDoctor) {
+        const allSlots = getOrCreateSlots(matchedDoctor);
+        matchedDoctor.slots = allSlots.map((s) =>
+          s.startsAt === lead.selectedSlotStartsAt
+            ? { ...s, heldUntil: undefined, bookedByLeadId: lead.id }
+            : s,
+        );
+        matchedDoctor.updatedAt = nowIso();
+      }
     }
-    const doctor = findDoctor(b, lead.selectedDoctorId);
-    const allSlots = getOrCreateSlots(doctor);
-    doctor.slots = allSlots.map((s) =>
-      s.startsAt === lead.selectedSlotStartsAt
-        ? { ...s, heldUntil: undefined, bookedByLeadId: lead.id }
-        : s,
-    );
-    doctor.updatedAt = nowIso();
 
     lead.payment = { ...(lead.payment ?? {}), receivedAt: nowIso() };
-    lead.confirmationMessage = buildConfirmationMessage(lead, doctor);
+    lead.confirmationMessage = buildConfirmationMessage(lead, matchedDoctor);
     lead.lane = "paid";
     lead.updatedAt = nowIso();
     return b;
